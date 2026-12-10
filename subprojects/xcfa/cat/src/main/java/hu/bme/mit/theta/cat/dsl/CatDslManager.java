@@ -29,11 +29,15 @@ import org.antlr.v4.runtime.CommonTokenStream;
 public class CatDslManager {
 
     public static Collection<GraphConstraint> createMCM(final File file) throws IOException {
+        return createCatParseResult(file).getConstraints();
+    }
+
+    public static CatParseResult createCatParseResult(final File file) throws IOException {
         final CatParser.McmContext context = setupCatAntlr(file);
         final hu.bme.mit.theta.cat.dsl.CatVisitor visitor =
                 new hu.bme.mit.theta.cat.dsl.CatVisitor(file);
         context.accept(visitor);
-        return visitor.getMcm();
+        return new CatParseResult(visitor.getMcm(), visitor.getNamedRelations());
     }
 
     static CatParser.McmContext setupCatAntlr(File file) throws IOException {

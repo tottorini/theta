@@ -16,8 +16,11 @@
 package hu.bme.mit.theta.xcfa.cat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hu.bme.mit.theta.cat.dsl.CatDslManager;
+import hu.bme.mit.theta.cat.dsl.CatParseResult;
+import hu.bme.mit.theta.graphsolver.GraphPatternDependencyGraph;
 import hu.bme.mit.theta.graphsolver.compilers.DefaultGraphPatternCompiler;
 import hu.bme.mit.theta.graphsolver.patterns.constraints.GraphConstraint;
 import hu.bme.mit.theta.graphsolver.patterns.patterns.BasicEventSet;
@@ -27,6 +30,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.*;
 import org.jetbrains.annotations.NotNull;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -83,6 +87,25 @@ public class ParseTest {
         } catch (IOException e) {
             throw new IOException(filepath, e);
         }
+    }
+
+    @Test
+    public void testDependencyGraphFromCat() throws IOException {
+        final File file = new File(getClass().getResource("/syntax-test/simple.cat").getFile());
+        final CatParseResult result = CatDslManager.createCatParseResult(file);
+        final GraphPatternDependencyGraph graph =
+                GraphPatternDependencyGraph.fromDefinitions(result.getNamedRelations());
+
+        assertEquals(3, result.getConstraints().size());
+        assertEquals(Set.of("porf", "popoinv"), result.getNamedRelations().keySet());
+        assertEquals(Set.of("po", "rf"), graph.dependenciesOf("porf"));
+        assertEquals(Set.of("po"), graph.dependenciesOf("popoinv"));
+
+        final List<String> ordered =
+                graph.topologicalOrder().stream().flatMap(Set::stream).toList();
+        assertTrue(ordered.indexOf("po") < ordered.indexOf("porf"));
+        assertTrue(ordered.indexOf("rf") < ordered.indexOf("porf"));
+        assertTrue(ordered.indexOf("po") < ordered.indexOf("popoinv"));
     }
 
     public void initParseTest(

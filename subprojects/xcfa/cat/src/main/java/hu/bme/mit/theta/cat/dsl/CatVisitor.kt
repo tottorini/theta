@@ -47,6 +47,8 @@ class CatVisitor(file: File) : CatBaseVisitor<GraphPattern>() {
     return mcm
   }
 
+  fun getNamedRelations(): Map<String, GraphPattern> = LinkedHashMap(relations)
+
   private fun getOrCreateRelation(name: String, arity: Int): GraphPattern? {
     if (paramAssignment.containsKey(name)) {
       return paramAssignment[name]
